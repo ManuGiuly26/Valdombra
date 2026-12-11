@@ -9,6 +9,7 @@ const ok=(cond,msg)=>{console.log((cond?'  ok   ':'  ERRORE ')+msg);if(!cond)fal
 
 (async()=>{
   const browser=await chromium.launch();
+  {const nc=browser.newContext.bind(browser);browser.newContext=(o={})=>nc({locale:'it-IT',...o})}/* v10.31: le prove controllano i testi italiani; la lingua predefinita viene dal browser */
   const ctx=await browser.newContext({viewport:{width:1280,height:800}});
   // niente rete: il gioco deve funzionare anche senza Supabase
   await ctx.route(/^https?:\/\//,r=>r.abort());
@@ -1321,6 +1322,19 @@ const ok=(cond,msg)=>{console.log((cond?'  ok   ':'  ERRORE ')+msg);if(!cond)fal
   {const o=await page.evaluate(()=>{const l0=AMI.lista,on0=AMI.on;AMI.on=new Set();AMI.lista=[{nome:'zapp',stato:'amici',online:true},{nome:'zweb',stato:'amici',online:false}];
       const r={app:amOnline('zapp'),spento:!amOnline('zweb')};AMI.on=new Set([amH('zweb')]);r.realtime=amOnline('zweb');AMI.lista=l0;AMI.on=on0;r.battito=typeof presenzaBattito==='function';return r});
     ok(o.app&&o.spento&&o.realtime&&o.battito,'in gioco: dal database (app) o dalla presenza Realtime (web) '+JSON.stringify(o))}
+
+  console.log('7ar. v10.31: inglese (lingua dal browser, menu, carte, cambio di lingua)');
+  {const ce=await browser.newContext({viewport:{width:1280,height:800},locale:'en-US'});await ce.route(/^https?:\/\//,r=>r.abort());const pe=await ce.newPage();const ee=[];pe.on('pageerror',e=>ee.push(e.message));
+    await pe.goto(PAGE);await pe.waitForTimeout(500);
+    const r=await pe.evaluate(async()=>{const o={};SET.tut=false;SET.menu=false;saveSet();o.lang=SET.lang;R=null;screen='title';modal=null;render();
+      const t=document.body.innerText;o.titolo=/Siege of/.test(t)&&/Play with friends/.test(t)&&!/Gioca con gli amici/.test(t);
+      const tmp=document.createElement('div');tmp.innerHTML=cardHTML({id:'pallafuoco',up:false});o.carta=/Deal 9 damage to <b>ALL<\/b> enemies\./.test(tmp.innerHTML);
+      R=null;solo=true;ME='solo';isHost=true;chan=null;online=new Set(['solo']);pickCls='guerriero';pickDg='rocca';pickMode='norm';pickLvl=0;startSolo();ctx(ME);startCombat(['goblin'],'combat');R.phase='combat';ctx(ME);render();
+      const c=document.body.innerText;o.combattimento=/End turn/.test(c)&&/Goblin Raider/.test(c)&&/Strike/.test(c);
+      R=null;screen='title';render();openSettings();o.picker=!!document.querySelector('.modal [data-notr] button');closeModal();
+      setLang('it');o.italiano=SET.lang==='it'&&/Gioca con gli amici/.test(document.body.innerText);setLang('en');return o});
+    ok(r.lang==='en'&&r.titolo&&r.carta&&r.combattimento&&r.picker&&r.italiano&&!ee.length,'inglese: scelto dal browser, menu, carte con parole chiave, combattimento, pulsante nelle Impostazioni, ritorno all\'italiano '+JSON.stringify(r)+(ee.length?' errori: '+ee.join('|'):''));
+    await ce.close()}
 
   console.log('8. Grafica Pixellab');
   const px=await page.evaluate(async()=>{const r={};const sleep=ms=>new Promise(t=>setTimeout(t,ms));
