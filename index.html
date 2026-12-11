@@ -4992,7 +4992,7 @@ function installApp(){
      <h4>PC</h4><p>Con Chrome o Edge, clicca l'icona di installazione a destra nella barra degli indirizzi, oppure Menu → <b>Installa Assedio a Valdombra</b>.</p>`}
   </div></div>`};render();
 }
-function installPanel(){if(isStandalone())return '';
+function installPanel(){if(ITCH||isStandalone())return '';/* su itch.io non si installa */
   return `<div class="panel" style="flex-direction:row;align-items:center;flex-wrap:wrap"><span style="line-height:0">${sprImg('drago',34)}</span><div style="flex:1;min-width:200px"><b style="font-size:17px">Installa il gioco</b><br><span class="muted">Mettilo sulla schermata Home del telefono o tra le app del PC: si apre a schermo intero e da solo funziona anche offline.</span></div><button class="btn" onclick="installApp()">${instEv?'Installa':'Come si fa'}</button></div>`}
 
 /* ================= AVVIO ================= */
