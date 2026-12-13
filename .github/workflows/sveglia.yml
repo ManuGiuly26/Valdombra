@@ -1,0 +1,21 @@
+name: Tieni sveglio il database
+# Il piano gratuito di Supabase mette in pausa il progetto dopo circa una settimana senza attività.
+# Ogni 3 giorni questo controllo legge una riga della classifica (non scrive niente) con la chiave pubblica che è già nel gioco.
+# Se il database non risponde il controllo fallisce e GitHub manda una mail: vuol dire che va riattivato da supabase.com.
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leggi una riga della classifica
+        run: |
+          URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" index.html | head -1)
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" index.html | head -1)
+          CODICE=$(curl -s -m 30 -o risposta.txt -w '%{http_code}' -H "apikey: $KEY" "$URL/rest/v1/classifica?select=id&limit=1")
+          echo "Risposta del database: $CODICE"
+          test "$CODICE" = "200"
