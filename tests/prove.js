@@ -1334,6 +1334,9 @@ const ok=(cond,msg)=>{console.log((cond?'  ok   ':'  ERRORE ')+msg);if(!cond)fal
       R=null;screen='title';render();openSettings();o.picker=!!document.querySelector('.modal [data-notr] button');closeModal();
       setLang('it');o.italiano=SET.lang==='it'&&/Gioca con gli amici/.test(document.body.innerText);setLang('en');return o});
     ok(r.lang==='en'&&r.titolo&&r.carta&&r.combattimento&&r.picker&&r.italiano&&!ee.length,'inglese: scelto dal browser, menu, carte con parole chiave, combattimento, pulsante nelle Impostazioni, ritorno all\'italiano '+JSON.stringify(r)+(ee.length?' errori: '+ee.join('|'):''));
+    const st=await pe.evaluate(()=>{setLang('en');R=null;solo=true;ME='solo';isHost=true;chan=null;online=new Set(['solo']);modal=null;pickCls='guerriero';pickDg='rocca';pickMode='norm';pickLvl=0;startSolo();ctx(ME);startCombat(['goblin'],'combat');R.phase='combat';ctx(ME);
+      for(const k in STN)g.hero.st[k]=2;render();const v=[...document.querySelectorAll('.hero .chip')].map(e=>e.textContent);return {n:v.length,ita:Object.values(STN).filter(x=>tr(x[0])!==x[0]&&v.some(c=>c===x[0]||c.startsWith(x[0]+' '))).map(x=>x[0])}});
+    ok(st.n>=18&&!st.ita.length,'inglese: gli stati con il numero accanto sono tradotti '+JSON.stringify(st));
     await ce.close()}
 
   console.log('8. Grafica Pixellab');
